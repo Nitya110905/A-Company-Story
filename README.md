@@ -4,7 +4,7 @@ A single page that turns a company's raw regulatory filings into a story that a 
 
 The sample data is a fictional company, **Tarangini Packaging Private Limited** ([filings.json](filings.json)). Visitors can also paste or upload their own JSON, which is read in the browser and never uploaded.
 
-**Live demo:** _add link here_
+**Live demo:** 
 
 ## Architecture
 
@@ -96,4 +96,6 @@ jobs:
 
 ## AI chats
 
-> **Reminder:** export the AI conversations used to build this project into the `ai-chats/` folder at the repository root before submitting or sharing the repository.
+The full AI conversation history used to build this project is in [`ai-chats/`](ai-chats/):
+- [`ai-chats/session-prompts.md`](ai-chats/session-prompts.md) — all prompts in order with IST timestamps
+- [`ai-chats/claude-code-session.md`](ai-chats/claude-code-session.md) — raw Claude Code session export
