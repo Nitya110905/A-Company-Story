@@ -12,10 +12,10 @@ export function Summary({ story }: { story: CompanyStory }) {
   const correctedYears = story.yearlyStory.filter((y) => y.financials.status === 'corrected');
 
   const issueParts = [
-    counts.conflict && plural(counts.conflict, 'conflict'),
-    counts.error && `${plural(counts.error, 'record')} unreadable`,
-    counts.adjusted && `${counts.adjusted} adjusted`,
-    counts.missing && `${counts.missing} not found`,
+    counts.conflict && plural(counts.conflict, 'disagreement'),
+    counts.error && `${plural(counts.error, 'record')} we couldn't read`,
+    counts.adjusted && plural(counts.adjusted, 'correction'),
+    counts.missing && plural(counts.missing, 'gap in the records', 'gaps in the records'),
   ].filter(Boolean);
 
   return (
@@ -35,7 +35,7 @@ export function Summary({ story }: { story: CompanyStory }) {
             latest ? (
               <>
                 {latest}
-                {k.growth && <> · {formatMultiple(k.growth.multiple)} in 3 years</>}
+                {k.growth && <> · {formatMultiple(k.growth.multiple)} since {fyLabel(k.growth.fromFy)}</>}
               </>
             ) : (
               'No accounts yet'
@@ -93,9 +93,9 @@ export function Summary({ story }: { story: CompanyStory }) {
         <p className="mt-4 flex items-start gap-2 text-sm text-slate-600">
           <PencilIcon className="mt-0.5 size-4 shrink-0 text-adjusted" />
           <span>
-            {correctedYears.map((y) => y.label).join(', ')} {correctedYears.length === 1 ? 'figures are' : 'figures are'} shown
-            corrected for a suspected unit error. Use <strong className="font-medium text-slate-800">Show as filed</strong> on the
-            chart to compare.
+            {correctedYears.map((y) => y.label).join(', ')} {correctedYears.length === 1 ? 'appears' : 'appear'} to have been
+            filed in the wrong unit, so we show the corrected figures. Turn on{' '}
+            <strong className="font-medium text-slate-800">Show as filed</strong> on the chart to see them exactly as written.
           </span>
         </p>
       )}

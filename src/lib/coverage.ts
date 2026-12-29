@@ -87,12 +87,11 @@ export function buildCoverage(filings: Filing[], input: CoverageInput): { covera
   }
 
   for (const row of coverage) {
-    const which: string[] = [];
-    if (row.accounts.status === 'awaited') which.push('accounts');
-    if (row.annualReturn.status === 'awaited') which.push('annual return');
-    if (!which.length || !latestFiled) continue;
-    const dueBy = row.accounts.status === 'awaited' ? row.accounts.dueBy : row.annualReturn.dueBy;
-    issues.push(makeIssue('FILINGS_AWAITED', { fy: row.fy }, { fy: row.fy, which, dueBy, latestFiled }));
+    const due: { what: string; dueBy: string }[] = [];
+    if (row.accounts.status === 'awaited') due.push({ what: 'accounts', dueBy: row.accounts.dueBy });
+    if (row.annualReturn.status === 'awaited') due.push({ what: 'annual return', dueBy: row.annualReturn.dueBy });
+    if (!due.length || !latestFiled) continue;
+    issues.push(makeIssue('FILINGS_AWAITED', { fy: row.fy }, { fy: row.fy, due, latestFiled }));
   }
 
   return { coverage, issues };

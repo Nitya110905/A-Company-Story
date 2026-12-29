@@ -167,7 +167,7 @@ function Panel({ rows, axis, dataKey, height, hatchId, view, showTooltip }: Pane
   const missing = rows.filter((r) => r.status === 'missing');
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={rows} syncId="financials" margin={{ top: dataKey === 'revenue' ? 34 : 10, right: 4, bottom: 0, left: 0 }} barCategoryGap="22%">
+      <BarChart data={rows} syncId="financials" margin={{ top: dataKey === 'revenue' ? 34 : 10, right: 4, bottom: dataKey === 'revenue' ? 10 : 0, left: 0 }} barCategoryGap="22%">
         <CartesianGrid vertical={false} stroke={C.grid} />
         {missing.map((r) => (
           <ReferenceArea
@@ -200,7 +200,7 @@ function Panel({ rows, axis, dataKey, height, hatchId, view, showTooltip }: Pane
           width={44}
           allowDataOverflow
         />
-        {dataKey === 'profit' && <ReferenceLine y={0} stroke="#94a3b8" />}
+        <ReferenceLine y={0} stroke="#94a3b8" />
         <Tooltip
           cursor={{ fill: 'rgba(148, 163, 184, 0.14)' }}
           wrapperStyle={{ outline: 'none', zIndex: 10 }}

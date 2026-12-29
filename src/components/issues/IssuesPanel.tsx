@@ -171,8 +171,15 @@ export function IssuesPanel({ story, view, onViewChange, onShowFiling, focus }: 
       ) : (
         <>
           <p className="mt-4 text-sm text-slate-700">
-            <strong className="font-semibold text-slate-900">{toReview}</strong> {toReview === 1 ? 'item needs' : 'items need'} your
-            attention{counts.info > 0 && <>, plus {counts.info} {counts.info === 1 ? 'note' : 'notes'} on how we tidied the data</>}.
+            {toReview > 0 ? (
+              <>
+                <strong className="font-semibold text-slate-900">{toReview}</strong> {toReview === 1 ? 'item needs' : 'items need'}{' '}
+                your attention
+              </>
+            ) : (
+              'Nothing needs your attention'
+            )}
+            {counts.info > 0 && <>, plus {counts.info} {counts.info === 1 ? 'note' : 'notes'} on how we tidied the data</>}.
           </p>
 
           <div role="group" aria-label="Filter issues" className="mt-4 flex flex-wrap gap-2">

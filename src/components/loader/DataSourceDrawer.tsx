@@ -89,9 +89,24 @@ export function DataSourceDrawer({ open, onClose, onLoad, onReset }: DrawerProps
       });
       return;
     }
-    setText(await file.text());
+    const contents = await file.text();
+    setText(contents);
     setName(file.name);
-    setError(null);
+    // An empty file would otherwise look as if nothing happened, so say so straight away.
+    setError(
+      contents.trim()
+        ? null
+        : {
+            code: 'EMPTY_INPUT',
+            title: 'This file is empty',
+            message: `“${file.name}” has nothing in it.`,
+            hint: 'Choose a file that contains the company’s filings, or paste them above.',
+            path: null,
+            line: null,
+            column: null,
+            detail: null,
+          },
+    );
   };
 
   return (

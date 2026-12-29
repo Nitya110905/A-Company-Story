@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { clip, type FinancialView } from './lib';
 import { useCompanyStory } from './hooks/useCompanyStory';
 import { Header } from './components/layout/Header';
 import { Banners } from './components/layout/Banners';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Summary } from './components/summary/Summary';
-import { FinancialsChart } from './components/chart/FinancialsChart';
+import { ChartSkeleton } from './components/chart/ChartSkeleton';
 import { Timeline } from './components/timeline/Timeline';
 import { IssuesPanel } from './components/issues/IssuesPanel';
 import { RawFilings, type FocusRequest } from './components/raw/RawFilings';
 import { DataSourceDrawer } from './components/loader/DataSourceDrawer';
+
+// Recharts is most of the bundle, so the chart loads in its own file after the page appears.
+const FinancialsChart = lazy(() =>
+  import('./components/chart/FinancialsChart').then((m) => ({ default: m.FinancialsChart })),
+);
 
 export default function App() {
   const { story, error, source, lastError, loadText, resetToSample, dismissError } = useCompanyStory();
@@ -74,7 +79,9 @@ export default function App() {
         </div>
         <div id="financials" className="scroll-mt-4">
           <ErrorBoundary name="the chart" resetKey={story}>
-            <FinancialsChart story={story} view={view} onViewChange={setView} />
+            <Suspense fallback={<ChartSkeleton />}>
+              <FinancialsChart story={story} view={view} onViewChange={setView} />
+            </Suspense>
           </ErrorBoundary>
         </div>
         <div id="story" className="scroll-mt-4">

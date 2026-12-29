@@ -162,9 +162,8 @@ const SPECS = {
       explanation:
         `The ${fyLabel(p.fy)} filing gives revenue as ${asFiledText(p.revenueAsFiled, p.unitAsFiled)}. ` +
         `That would mean ${swing}. ` +
-        `It almost certainly means ${asFiledText(p.revenueAsFiled, p.suggestedUnit)} (${formatINR(p.corrected.revenueInr)}), ` +
-        `and profit ${asFiledText(p.profitAsFiled, p.suggestedUnit)} (${formatINR(p.corrected.profitInr)}).`,
-      action: `Shown in ${unitName(p.suggestedUnit)} with an amber flag. Switch to "as filed" to see the original figures.`,
+        `It almost certainly means revenue of ${formatINR(p.corrected.revenueInr)} and profit of ${formatINR(p.corrected.profitInr)}.`,
+      action: `We show the corrected figures (in ${unitName(p.suggestedUnit)}), marked in amber. Turn on "Show as filed" to see the original.`,
     };
   }),
 
@@ -214,11 +213,16 @@ const SPECS = {
     action: 'Marked "not found" in the filing checklist.',
   })),
 
-  FILINGS_AWAITED: spec<{ fy: string; which: string[]; dueBy: string; latestFiled: string }>('missing', (p) => ({
+  FILINGS_AWAITED: spec<{ fy: string; due: { what: string; dueBy: string }[]; latestFiled: string }>('missing', (p) => ({
     title: `${fyLabel(p.fy)} filings not in our data yet`,
-    explanation:
-      `The ${listJoin(p.which)} for ${fyLabel(p.fy)} ${p.which.length === 1 ? 'was' : 'were'} normally due by ${formatDate(p.dueBy)}. ` +
-      `Our latest record is from ${formatDate(p.latestFiled)}, so ${p.which.length === 1 ? 'it' : 'they'} may simply not have reached us yet.`,
+    explanation: (() => {
+      const [first, second] = p.due;
+      const verb = (what: string) => (what === 'accounts' ? 'were' : 'was');
+      const dueText = second
+        ? `The ${fyLabel(p.fy)} ${first!.what} ${verb(first!.what)} due by ${formatDate(first!.dueBy)} and the ${second.what} by ${formatDate(second.dueBy)}.`
+        : `The ${fyLabel(p.fy)} ${first!.what} ${verb(first!.what)} due by ${formatDate(first!.dueBy)}.`;
+      return `${dueText} Our latest record is from ${formatDate(p.latestFiled)}, so ${second || first!.what === 'accounts' ? 'they' : 'it'} may not have reached us yet.`;
+    })(),
     action: 'Shown as "due, not yet seen".',
   })),
 
@@ -232,7 +236,7 @@ const SPECS = {
     explanation:
       `Our records show this ${p.amountInr !== null ? `${formatINR(p.amountInr)} ` : ''}loan${p.lender ? ` from ${clip(p.lender, 60)}` : ''} ` +
       `repaid on ${formatDate(p.repaidOn)}, before it was registered on ${formatDate(p.registeredOn)}. ` +
-      "That can't be right, so one of the dates is probably wrong. Check the charge records on the MCA portal before relying on either date.",
+      "That can't be right, so one of the dates is probably wrong. Check the loan (charge) records on the MCA portal before relying on either date.",
     action: 'Loan status shown as "unclear". The repayment is shown under the loan, not at its own date.',
   })),
 
@@ -280,9 +284,9 @@ const IMPACT: { [C in IssueCode]: string | ((p: IssueParams<C>) => string) } = {
     "Without that year's accounts we can't see revenue or profit for it, and growth across the gap is less certain. Lenders and investors usually ask about gaps like this.",
   MISSING_ANNUAL_RETURNS:
     'Annual returns record who owns and runs the company. Gaps make it harder to confirm ownership changes in those years.',
-  FILINGS_AWAITED: "The newest year's figures may simply not have reached our data yet, so the latest picture may be incomplete.",
+  FILINGS_AWAITED: 'The most recent year may be missing from this page, so the latest picture may be incomplete.',
   LOAN_REPAID_BEFORE_REGISTERED:
-    'Whether a loan is still outstanding affects how much the company owes. Lenders and buyers check charge records, so these dates need to be right.',
+    'Whether a loan is still outstanding affects how much the company owes. Lenders and buyers check these loan records, so the dates need to be right.',
   REPAYMENT_WITHOUT_LOAN: "Without the original loan record we can't see when it was taken or for how much.",
   FILED_BEFORE_YEAR_END: 'A wrong date or year can put figures in the wrong place in the story.',
   EVENT_BEFORE_INCORPORATION: "A filing can't come before the company existed, so this date can't be relied on.",
@@ -423,7 +427,7 @@ export function yearHeadline(p: {
           ? `Revenue flat at ${formatINR(revenueInr)}`
           : `Revenue ${pct > 0 ? 'up' : 'down'} ${Math.abs(pct)}% to ${formatINR(revenueInr)}`;
     }
-    if (p.prev.yearsBack > 1) revenue += ` over ${p.prev.yearsBack} years (from ${fyLabel(p.prev.fy)})`;
+    if (p.prev.yearsBack > 1) revenue += ` since ${fyLabel(p.prev.fy)}`;
   } else {
     revenue = `Revenue ${formatINR(revenueInr)}`;
   }

@@ -221,8 +221,19 @@ describe('6. missing FY 2020-21 accounts', () => {
     expect(issues[0]!.action).toContain('compared with FY 2019-20');
   });
 
-  it('compares FY 2021-22 with FY 2019-20, labelled as two years', () => {
-    expect(year('2021-22').headline).toBe('Revenue grew 2.1× to ₹4.13 Cr over 2 years (from FY 2019-20); profit ₹29.8 L.');
+  it('never uses the gap year as a growth base (KPI growth is dropped, not divided by zero)', () => {
+    expect(s.summary.kpis.growth).toEqual({ fromFy: '2021-22', toFy: '2024-25', multiple: 112_460_000 / 41_290_000 });
+    // Without FY 2024-25 the 3-year window would start at FY 2020-21, which has no accounts.
+    const withoutLatest = { ...sample, filings: sample.filings.filter((f) => f.id !== 'S1266') };
+    const k = story(withoutLatest).summary.kpis;
+    expect(k.latestFy).toBe('2023-24');
+    expect(k.growth).toBeNull();
+    expect(k.reportedYears).toBe(7);
+    expect(k.accountsExpected - k.accountsFound).toBe(1);
+  });
+
+  it('compares FY 2021-22 with FY 2019-20 and names the base year', () => {
+    expect(year('2021-22').headline).toBe('Revenue grew 2.1× to ₹4.13 Cr since FY 2019-20; profit ₹29.8 L.');
   });
 
   it('lists the 6 annual returns not found, and FY 2025-26 as awaited', () => {
@@ -230,7 +241,7 @@ describe('6. missing FY 2020-21 accounts', () => {
     expect(returns!.data.fys).toEqual(['2018-19', '2019-20', '2020-21', '2021-22', '2023-24', '2024-25']);
     const [awaited] = issuesBy('FILINGS_AWAITED');
     expect(awaited!.fy).toBe('2025-26');
-    expect(awaited!.explanation).toContain('The accounts and annual return for FY 2025-26 were normally due by 30 Oct 2026');
+    expect(awaited!.explanation).toContain('The FY 2025-26 accounts were due by 30 Oct 2026 and the annual return by 29 Nov 2026');
   });
 
   it('builds the coverage checklist from FY 2016-17 to FY 2025-26', () => {

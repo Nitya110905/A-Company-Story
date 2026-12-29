@@ -171,7 +171,7 @@ export function validateDocument(data: unknown): ValidateResult {
     const what = Array.isArray(data) ? 'a list' : data === null ? 'empty (null)' : `a ${typeof data}`;
     return {
       ok: false,
-      error: inputError('NOT_AN_OBJECT', 'Unexpected data shape', `We expected an object with "company" and "filings", but this is ${what}.`, {
+      error: inputError('NOT_AN_OBJECT', 'This isn’t in the expected layout', `We expected an object with "company" and "filings", but this is ${what}.`, {
         hint: 'Wrap your records like this: { "company": "…", "filings": [ … ] }',
       }),
     };
