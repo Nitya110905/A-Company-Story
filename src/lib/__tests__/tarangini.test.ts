@@ -375,3 +375,24 @@ describe('9. yearly story & summary', () => {
     expect(k.growth!.multiple).toBeCloseTo(2.7236, 3);
   });
 });
+
+describe('10. copy for the transparency panel and raw table', () => {
+  it('gives every issue a plain "why it matters" line', () => {
+    for (const i of s.dataQualityReport.issues) expect(i.impact.length).toBeGreaterThan(20);
+    expect(issuesBy('UNIT_SUSPECTED')[0]!.impact).toContain('nearly collapsed');
+  });
+
+  it('summarises filings exactly as filed', async () => {
+    const { filingSummary } = await import('../copy');
+    expect(filingSummary(byKey('S1239'))).toBe('Revenue ₹8.91 lakh · profit ₹0.77 lakh');
+    expect(filingSummary(byKey('S1014'))).toBe('Revenue ₹18,40,000 · loss ₹3,10,000');
+    expect(filingSummary(byKey('S1205'))).toBe('5 shareholders');
+    expect(filingSummary(byKey('S1102'))).toBe('Loan registered with Sample Bank · ₹1.2 Cr');
+  });
+});
+
+describe('11. ordering of copies', () => {
+  it('lists the record we use before its duplicate', () => {
+    expect(s.filings.filter((f) => f.id === 'S1081').map((f) => f.status)).toEqual(['active', 'duplicate']);
+  });
+});

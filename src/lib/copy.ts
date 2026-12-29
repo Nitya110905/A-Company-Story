@@ -257,6 +257,37 @@ const SPECS = {
 
 export type IssueParams<C extends IssueCode> = Parameters<(typeof SPECS)[C]['text']>[0];
 
+/** "Why it matters", written for a business owner rather than an analyst. */
+const IMPACT: { [C in IssueCode]: string | ((p: IssueParams<C>) => string) } = {
+  MISSING_COMPANY_NAME: "Without a name it's harder to be sure these filings belong to the company you're checking.",
+  NO_FILINGS: "With no filings there's no history to describe yet.",
+  RECORD_REJECTED: 'A skipped record could hold an event or figures that would change the story.',
+  UNKNOWN_FORM: "We can't check filings we don't recognise, so this one isn't part of the analysis.",
+  DATE_FORMAT_NORMALIZED: 'Mixed date formats can put events in the wrong order, or even the wrong year.',
+  DATE_AMBIGUOUS: 'If the day and month are swapped, the event could land in the wrong month or financial year.',
+  DUPLICATE_MERGED: "Counting the same filing twice would double that year's figures.",
+  DUPLICATE_CONFLICT: "When two records claim to be the same filing, either set of figures could be wrong.",
+  REVISION_SUPERSEDED: 'Revised accounts replace the originals, so relying on the first version would mean using outdated figures.',
+  UNIT_SUSPECTED:
+    'Taken at face value, one wrong label makes a growing business look as if it nearly collapsed for a year. Anyone judging its track record would be misled.',
+  FIGURE_OUTLIER: 'A figure this far out of line can distort growth rates and averages.',
+  FY_DERIVED: (p) =>
+    p.annual
+      ? 'If our assumption is wrong, these figures would sit under the wrong year.'
+      : 'It only affects which year an event is grouped under on this page.',
+  PARTIAL_FIRST_YEAR: 'Comparing a short first year with a full one makes growth look bigger than it was.',
+  MISSING_ACCOUNTS:
+    "Without that year's accounts we can't see revenue or profit for it, and growth across the gap is less certain. Lenders and investors usually ask about gaps like this.",
+  MISSING_ANNUAL_RETURNS:
+    'Annual returns record who owns and runs the company. Gaps make it harder to confirm ownership changes in those years.',
+  FILINGS_AWAITED: "The newest year's figures may simply not have reached our data yet, so the latest picture may be incomplete.",
+  LOAN_REPAID_BEFORE_REGISTERED:
+    'Whether a loan is still outstanding affects how much the company owes. Lenders and buyers check charge records, so these dates need to be right.',
+  REPAYMENT_WITHOUT_LOAN: "Without the original loan record we can't see when it was taken or for how much.",
+  FILED_BEFORE_YEAR_END: 'A wrong date or year can put figures in the wrong place in the story.',
+  EVENT_BEFORE_INCORPORATION: "A filing can't come before the company existed, so this date can't be relied on.",
+};
+
 export interface IssueBase {
   recordIds?: string[];
   fy?: string | null;
@@ -278,6 +309,7 @@ export function makeIssue<C extends IssueCode>(code: C, base: IssueBase, params:
     fy,
     recordIds,
     ...s.text(params),
+    impact: typeof IMPACT[code] === 'function' ? (IMPACT[code] as (p: IssueParams<C>) => string)(params) : (IMPACT[code] as string),
     data: { ...(params as Record<string, unknown>) },
   };
 }
@@ -433,4 +465,21 @@ export function summarySentence(p: {
     s += ` No accounts were found for ${listJoin(p.missingFys.map(fyLabel))}.`;
   }
   return s;
+}
+
+/**
+ * One line describing a filing exactly as filed (no corrections), for the raw
+ * filings table and the timeline's expanded view.
+ */
+export function filingSummary(f: Filing): string {
+  const d = f.details;
+  if (d.kind === 'accounts') {
+    const profitWord = d.profitAsFiled < 0 ? 'loss' : 'profit';
+    return `Revenue ${asFiledText(d.revenueAsFiled, d.unit)} · ${profitWord} ${asFiledText(Math.abs(d.profitAsFiled), d.unit)}`;
+  }
+  if (d.kind === 'annual_return') {
+    return d.shareholders !== null ? `${d.shareholders} ${plural(d.shareholders, 'shareholder')}` : 'Shareholder count not given';
+  }
+  const { title, detail } = eventText(f);
+  return [title, detail].filter(Boolean).join(' · ');
 }

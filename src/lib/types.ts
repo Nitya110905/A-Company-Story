@@ -53,6 +53,8 @@ export interface Issue {
   /** Plain-English copy, ready to show on the page. */
   title: string;
   explanation: string;
+  /** "Why it matters" line, for a non-technical reader. */
+  impact: string;
   /** "What we did" line. */
   action: string;
   /** Structured facts behind the copy, for tooltips, toggles and tests. */

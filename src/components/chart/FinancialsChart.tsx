@@ -416,7 +416,7 @@ export function FinancialsChart({ story, view, onViewChange }: FinancialsChartPr
             onClick={() => setShowTable((s) => !s)}
             aria-expanded={showTable}
             aria-controls={`table-${uid}`}
-            className="mt-4 inline-flex items-center gap-2 rounded-md text-sm font-medium text-blue-700 hover:underline"
+            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-blue-700 hover:underline"
           >
             <TableIcon className="size-4" />
             {showTable ? 'Hide table' : 'View as table'}

@@ -32,6 +32,9 @@ export const FILING_STEPS: ReadonlyArray<(filings: Filing[]) => StepResult> = [
 
 const severityRank = (s: Severity) => SEVERITY_ORDER.indexOf(s);
 
+/** On equal date and id, the record we use comes before its duplicate or replaced copy. */
+const STATUS_RANK: Record<Filing['status'], number> = { active: 0, conflicting: 1, superseded: 2, duplicate: 3 };
+
 export function sortIssues(issues: Issue[]): Issue[] {
   return [...issues].sort(
     (a, b) =>
@@ -132,7 +135,13 @@ function run(input: unknown, options: PipelineOptions): PipelineResult {
   for (const i of finalIssues) for (const r of i.recordIds) byRecord.set(r, [...(byRecord.get(r) ?? []), i.id]);
   filings = filings
     .map((f) => ({ ...f, issueIds: byRecord.get(f.id) ?? [] }))
-    .sort((a, b) => compareIso(a.filed, b.filed) || a.id.localeCompare(b.id) || a.key.localeCompare(b.key));
+    .sort(
+      (a, b) =>
+        compareIso(a.filed, b.filed) ||
+        a.id.localeCompare(b.id) ||
+        STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
+        a.key.localeCompare(b.key),
+    );
 
   const report = buildReport(finalIssues, coverage, rejected);
 

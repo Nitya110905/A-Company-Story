@@ -7,4 +7,4 @@ export { validateDocument, validateRecord, UNNAMED_COMPANY } from './validate';
 export { pickMoney, mostSevere } from './story';
 export { formatINR, formatINRFull, formatAsFiled, formatMultiple, groupIndian, toRupees, pickAxisUnit, niceScale } from './money';
 export { formatDate, formatMonthYear, fyLabel, fyShortLabel, fyOf, toIsoDate } from './dates';
-export { clip, asFiledText } from './copy';
+export { clip, asFiledText, filingSummary } from './copy';

@@ -9,6 +9,14 @@ interface HeaderProps {
   onOpenLoader: () => void;
 }
 
+const SECTIONS: [string, string][] = [
+  ['#summary', 'Summary'],
+  ['#financials', 'Revenue & profit'],
+  ['#story', 'Year by year'],
+  ['#data-quality', 'Data quality'],
+  ['#filings', 'All filings'],
+];
+
 /** Names longer than this are clamped to two lines with a "Show full name" toggle. */
 const LONG_NAME = 70;
 
@@ -25,7 +33,7 @@ export function Header({ story, source, onOpenLoader }: HeaderProps) {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <a href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900">
+        <a href="/" className="flex min-h-10 items-center gap-2 text-sm font-semibold tracking-tight text-slate-900">
           <span aria-hidden="true" className="grid size-7 place-items-center rounded-md bg-slate-900 text-xs font-bold text-white">
             F
           </span>
@@ -73,6 +81,20 @@ export function Header({ story, source, onOpenLoader }: HeaderProps) {
             ))}
           </p>
         )}
+        <nav aria-label="Sections" className="mt-6 -mb-2">
+          <ul className="flex flex-wrap gap-x-1 gap-y-1 text-sm">
+            {SECTIONS.map(([href, label]) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  className="inline-flex min-h-9 items-center rounded-md px-2.5 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </header>
   );

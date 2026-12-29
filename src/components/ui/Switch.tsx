@@ -19,7 +19,7 @@ export function Switch({ checked, onChange, label, description }: SwitchProps) {
         aria-labelledby={`${id}-label`}
         aria-describedby={description ? `${id}-desc` : undefined}
         onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors after:absolute after:-inset-2.5 after:content-[''] ${
           checked ? 'bg-conflict' : 'bg-slate-300'
         }`}
       >

@@ -24,18 +24,30 @@ export function useCompanyStory() {
   }, [asOf]);
 
   const [state, setState] = useState<State>(fromSample);
+  /** The last custom load that failed, for the page-level banner. Cleared on success, reset or dismiss. */
+  const [lastError, setLastError] = useState<InputError | null>(null);
 
   /** Runs custom text through the pipeline. On error the current page is kept. */
   const loadText = useCallback(
     (text: string, name: string): PipelineResult => {
       const r = runPipeline(text, { asOf });
-      if (r.ok) setState({ source: { kind: 'custom', name }, story: r.story, error: null });
+      if (r.ok) {
+        setState({ source: { kind: 'custom', name }, story: r.story, error: null });
+        setLastError(null);
+      } else {
+        setLastError(r.error);
+      }
       return r;
     },
     [asOf],
   );
 
-  const resetToSample = useCallback(() => setState(fromSample()), [fromSample]);
+  const resetToSample = useCallback(() => {
+    setState(fromSample());
+    setLastError(null);
+  }, [fromSample]);
 
-  return { ...state, asOf, loadText, resetToSample };
+  const dismissError = useCallback(() => setLastError(null), []);
+
+  return { ...state, asOf, lastError, loadText, resetToSample, dismissError };
 }

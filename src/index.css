@@ -37,3 +37,24 @@
 .recharts-surface:focus {
   outline: none;
 }
+
+/* Brief highlight when jumping to an issue card or filing row. */
+.reveal-highlight {
+  animation: reveal 2.2s ease-out;
+}
+@keyframes reveal {
+  0%,
+  35% {
+    box-shadow: 0 0 0 3px rgb(37 125 224 / 0.45);
+    background-color: rgb(239 246 255);
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgb(37 125 224 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-highlight {
+    animation-duration: 0.01s;
+    outline: 3px solid rgb(37 125 224 / 0.6);
+  }
+}

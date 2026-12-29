@@ -73,7 +73,19 @@ export function Summary({ story }: { story: CompanyStory }) {
           value={String(k.issuesToReview)}
           tone={k.issuesToReview > 0 ? 'attention' : 'default'}
           className="col-span-2 sm:col-span-1"
-          detail={issueParts.length ? issueParts.join(' · ') : 'Nothing needs review'}
+          detail={
+            <>
+              {issueParts.length ? issueParts.join(' · ') : 'Nothing needs review'}
+              {k.issuesToReview > 0 && (
+                <>
+                  {' '}
+                  <a href="#data-quality" className="mt-1 inline-flex min-h-9 items-center font-medium text-blue-700 hover:underline">
+                    Review what we found →
+                  </a>
+                </>
+              )}
+            </>
+          }
         />
       </dl>
 
