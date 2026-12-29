@@ -146,13 +146,14 @@ function run(input: unknown, options: PipelineOptions): PipelineResult {
     firstFy,
     disputedRepayments: chronology.disputedRepayments,
   });
-  const kpis = buildKpis(yearlyStory, coverage, filings, report.toReview);
+  const kpis = buildKpis(yearlyStory, coverage, filings, report.toReview, { incorporatedOn, asOf });
 
   const story: CompanyStory = {
     company,
     note,
     asOf,
     incorporatedOn,
+    latestFiledOn: latestFiled,
     filings,
     yearlyStory,
     chartSeries: buildChartSeries(yearlyStory),

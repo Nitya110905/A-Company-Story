@@ -5,6 +5,6 @@ export { runPipeline, sortIssues, FILING_STEPS, type PipelineOptions } from './p
 export { safeParse, MAX_INPUT_CHARS } from './parse';
 export { validateDocument, validateRecord, UNNAMED_COMPANY } from './validate';
 export { pickMoney, mostSevere } from './story';
-export { formatINR, formatINRFull, formatAsFiled, formatMultiple, groupIndian, toRupees } from './money';
-export { formatDate, formatMonthYear, fyLabel, fyShortLabel, fyOf } from './dates';
-export { clip } from './copy';
+export { formatINR, formatINRFull, formatAsFiled, formatMultiple, groupIndian, toRupees, pickAxisUnit, niceScale } from './money';
+export { formatDate, formatMonthYear, fyLabel, fyShortLabel, fyOf, toIsoDate } from './dates';
+export { clip, asFiledText } from './copy';

@@ -14,7 +14,12 @@ import { formatINR, formatMultiple, groupIndian, pctChange } from './money';
 /** Shortens user-supplied text used inside sentences. The full value stays in the data. */
 export function clip(text: string, max = 80): string {
   const chars = Array.from(text);
-  return chars.length <= max ? text : `${chars.slice(0, max - 1).join('').trimEnd()}…`;
+  if (chars.length <= max) return text;
+  const cut = chars.slice(0, max - 1).join('');
+  // Prefer ending at a word boundary, unless that would lose more than a quarter of the text.
+  const space = cut.lastIndexOf(' ');
+  const end = space > cut.length * 0.75 ? cut.slice(0, space) : cut;
+  return `${end.replace(/[\s,;:–-]+$/u, '')}…`;
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);

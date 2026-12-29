@@ -12,7 +12,7 @@ import type {
   YearStory,
 } from './types';
 import { SEVERITY_ORDER } from './types';
-import { compareFy, compareIso, fyLabel, fyRange, fyShortLabel, fyStartDate, fyStartYear } from './dates';
+import { compareFy, compareIso, fyLabel, fyRange, fyShortLabel, fyStartDate, fyStartYear, wholeYearsBetween } from './dates';
 import { boardChangeTitle, disputedRepaymentText, eventText, summarySentence, yearHeadline } from './copy';
 
 const live = (f: Filing) => f.status === 'active' || f.status === 'conflicting';
@@ -197,7 +197,13 @@ export function currentDirectors(filings: Filing[]): string[] {
 }
 
 /** KPIs always use corrected figures, so the summary never describes a unit typo as a collapse. */
-export function buildKpis(years: YearStory[], coverage: CoverageRow[], filings: Filing[], issuesToReview: number): Kpis {
+export function buildKpis(
+  years: YearStory[],
+  coverage: CoverageRow[],
+  filings: Filing[],
+  issuesToReview: number,
+  dates: { incorporatedOn: string | null; asOf: string | null } = { incorporatedOn: null, asOf: null },
+): Kpis {
   const reported = years
     .map((y) => ({ fy: y.fy, money: pickMoney(y.financials, 'corrected') }))
     .filter((y): y is { fy: string; money: Money } => y.money !== null);
@@ -219,6 +225,8 @@ export function buildKpis(years: YearStory[], coverage: CoverageRow[], filings: 
 
   return {
     latestFy: latest?.fy ?? null,
+    yearsActive:
+      dates.incorporatedOn && dates.asOf ? Math.max(0, wholeYearsBetween(dates.incorporatedOn, dates.asOf)) : null,
     latestRevenueInr: latest?.money.revenueInr ?? null,
     latestProfitInr: latest?.money.profitInr ?? null,
     marginPct:

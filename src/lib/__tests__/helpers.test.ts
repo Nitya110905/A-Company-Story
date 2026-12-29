@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { fyOf, fyShortLabel, isValidFy, parseFilingDate } from '../dates';
-import { formatINR, formatINRFull, groupIndian, toRupees } from '../money';
+import { fyOf, fyShortLabel, isValidFy, parseFilingDate, toIsoDate, wholeYearsBetween } from '../dates';
+import { formatINR, formatINRFull, groupIndian, niceScale, pickAxisUnit, toRupees } from '../money';
 import { parseUnit } from '../units';
+import { clip } from '../copy';
 
 describe('parseFilingDate', () => {
   it.each([
@@ -102,4 +103,42 @@ describe('parseUnit', () => {
     ['lakhs', 'lakhs'], ['Lakh', 'lakhs'], [' lacs ', 'lakhs'], ['Crores', 'crores'], ['cr', 'crores'],
     ['rupees', 'rupees'], ['INR', 'rupees'], ['thousands', null], [5, null],
   ])('%j → %j', (input, unit) => expect(parseUnit(input)).toBe(unit));
+});
+
+describe('chart axis helpers', () => {
+  it('picks a short axis unit', () => {
+    expect(pickAxisUnit(112_460_000)).toBe('crores');
+    expect(pickAxisUnit(10_230_000)).toBe('lakhs');
+    expect(pickAxisUnit(90_000)).toBe('rupees');
+  });
+
+  it('builds round ticks that include zero and cover the data', () => {
+    expect(niceScale(0, 112_460_000, 6)).toEqual({
+      domain: [0, 125_000_000],
+      ticks: [0, 25_000_000, 50_000_000, 75_000_000, 100_000_000, 125_000_000],
+    });
+    const profit = niceScale(-2_260_000, 10_230_000);
+    expect(profit.ticks).toContain(0);
+    expect(profit.domain[0]).toBeLessThanOrEqual(-2_260_000);
+    expect(profit.domain[1]).toBeGreaterThanOrEqual(10_230_000);
+    expect(niceScale(0, 0)).toEqual({ domain: [0, 1], ticks: [0] });
+  });
+});
+
+describe('date helpers', () => {
+  it('formats a local Date as ISO and counts whole years', () => {
+    expect(toIsoDate(new Date(2026, 11, 29))).toBe('2026-12-29');
+    expect(wholeYearsBetween('2016-07-11', '2026-12-29')).toBe(10);
+    expect(wholeYearsBetween('2016-07-11', '2026-07-10')).toBe(9);
+  });
+});
+
+describe('clip', () => {
+  it('leaves short text alone and cuts long text at a word boundary', () => {
+    expect(clip('Tarangini Packaging', 80)).toBe('Tarangini Packaging');
+    expect(clip('Shree Mahalakshmi Corrugated Boxes, Flexible Laminates, Specialty Paperboard and Sustainable', 80)).toBe(
+      'Shree Mahalakshmi Corrugated Boxes, Flexible Laminates, Specialty Paperboard…',
+    );
+    expect(clip('x'.repeat(100), 10)).toBe(`${'x'.repeat(9)}…`);
+  });
 });

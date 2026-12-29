@@ -108,3 +108,30 @@ export function pctChange(from: number, to: number): number | null {
   if (from === 0) return null;
   return Math.round(((to - from) / Math.abs(from)) * 100);
 }
+
+// ── Chart axes ──────────────────────────────────────────────────────────────
+
+/** Axis unit for a range: crores from ₹2 Cr, lakhs from ₹2 L, else rupees. Keeps tick labels short. */
+export function pickAxisUnit(maxAbs: number): Unit {
+  if (maxAbs >= 20_000_000) return 'crores';
+  if (maxAbs >= 200_000) return 'lakhs';
+  return 'rupees';
+}
+
+/**
+ * Round-number axis ticks covering [min, max] (whole rupees), always including 0.
+ * Steps are 1, 2, 2.5 or 5 × a power of ten, so labels read ₹3 Cr, ₹25 L, etc.
+ */
+export function niceScale(min: number, max: number, targetTicks = 5): { domain: [number, number]; ticks: number[] } {
+  const lo = Math.min(0, min);
+  const hi = Math.max(0, max);
+  if (lo === hi) return { domain: [0, 1], ticks: [0] };
+  const raw = (hi - lo) / Math.max(1, targetTicks - 1);
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = ([1, 2, 2.5, 5, 10].find((m) => m * power >= raw) ?? 10) * power;
+  const start = Math.floor(lo / step) * step;
+  const end = Math.ceil(hi / step) * step;
+  const ticks: number[] = [];
+  for (let t = start; t <= end + step / 2; t += step) ticks.push(Math.round(t));
+  return { domain: [start, end], ticks };
+}

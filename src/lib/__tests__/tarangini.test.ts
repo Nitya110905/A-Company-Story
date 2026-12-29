@@ -27,6 +27,7 @@ describe('sample data: overall', () => {
     expect(s.company).toBe('Tarangini Packaging Private Limited');
     expect(s.filings).toHaveLength(19);
     expect(s.dataQualityReport.rejected).toEqual([]);
+    expect(s.latestFiledOn).toBe('2025-10-30');
   });
 
   it('gives the same result for raw text and a parsed object', () => {
@@ -356,6 +357,7 @@ describe('9. yearly story & summary', () => {
     const k = s.summary.kpis;
     expect(k).toMatchObject({
       latestFy: '2024-25',
+      yearsActive: 10,
       latestRevenueInr: 112_460_000,
       latestProfitInr: 10_230_000,
       marginPct: 9.1,

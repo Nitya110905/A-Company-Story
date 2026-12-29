@@ -302,6 +302,8 @@ export interface ChartPoint {
 
 export interface Kpis {
   latestFy: string | null;
+  /** Whole years from incorporation to the as-of date. */
+  yearsActive: number | null;
   latestRevenueInr: number | null;
   latestProfitInr: number | null;
   /** Profit / revenue × 100, one decimal. */
@@ -336,6 +338,8 @@ export interface CompanyStory {
   /** Null only when there are no dated filings and no asOf option. */
   asOf: string | null;
   incorporatedOn: string | null;
+  /** Date of the most recent filing in the data (duplicates and superseded excluded). */
+  latestFiledOn: string | null;
   /** All filings, sorted by date, including duplicates and superseded ones. */
   filings: Filing[];
   yearlyStory: YearStory[];
