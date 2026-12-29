@@ -5,6 +5,7 @@ A single page that turns a company's raw regulatory filings into a story that a 
 The sample data is a fictional company, **Tarangini Packaging Private Limited** ([filings.json](filings.json)). Visitors can also paste or upload their own JSON, which is read in the browser and never uploaded.
 
 **Live demo:** 
+https://acompanystory.vercel.app/
 
 ## Architecture
 
